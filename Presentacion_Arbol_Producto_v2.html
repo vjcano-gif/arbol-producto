@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Árbol de Producto · Presentación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0f2233; --body:#2b3a48; --muted:#5b6b7a;
+  --bg:#eef1f4; --surface:#f8fafb; --surface2:#e9eef3; --line:#d5dde4;
+  --accent:#1e5f8c; --accent2:#2a9d8f; --dark:#0e2130;
+  --chrome:84px;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+html,body{height:100%}
+body{font-family:'Public Sans',Segoe UI,Arial,sans-serif; color:var(--body);
+  background:var(--dark); overflow:hidden; -webkit-font-smoothing:antialiased}
+
+.deck{position:fixed; inset:0}
+.slide{position:absolute; inset:0; display:flex; overflow:auto;
+  padding:clamp(26px,5vw,72px) clamp(24px,6vw,90px) var(--chrome);
+  opacity:0; visibility:hidden; transform:translateY(12px);
+  transition:opacity .45s ease, transform .45s ease;
+  background:radial-gradient(1100px 620px at 12% -10%, #ffffff 0%, var(--bg) 60%);}
+.slide.active{opacity:1; visibility:visible; transform:none}
+.slide.dark{background:radial-gradient(900px 600px at 85% 115%, #143247 0%, var(--dark) 60%); color:#dfe7ee}
+.inner{max-width:1080px; width:100%; margin:auto}   /* auto = centra y permite scroll desde arriba */
+
+.kicker{font-family:'Archivo'; font-weight:700; letter-spacing:.18em; text-transform:uppercase;
+  font-size:clamp(.7rem,1.1vw,.8rem); color:var(--accent)}
+.slide.dark .kicker{color:#7fd0c2}
+h1{font-family:'Archivo'; font-weight:900; letter-spacing:-.02em; color:var(--ink);
+  font-size:clamp(2.1rem,6vw,4.4rem); line-height:1.02; margin:.16em 0}
+.slide.dark h1{color:#f2f7fa}
+h2{font-family:'Archivo'; font-weight:800; letter-spacing:-.015em; color:var(--ink);
+  font-size:clamp(1.6rem,4vw,2.8rem); line-height:1.06; margin:.08em 0 .4em}
+.slide.dark h2{color:#f2f7fa}
+.lede{font-size:clamp(1.02rem,1.6vw,1.3rem); max-width:62ch; color:var(--body)}
+.slide.dark .lede{color:#c3d0da}
+.lede b,h2 b{color:var(--accent)} .slide.dark .lede b{color:#7fd0c2}
+.accent-bar{height:7px; width:72px; background:var(--accent); border-radius:99px; margin-bottom:20px}
+
+.grid{display:grid; gap:16px; margin-top:26px}
+.g5{grid-template-columns:repeat(5,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:960px){.g5{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){.g5,.g4,.g3,.g2{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.g5,.g4,.g3,.g2{grid-template-columns:1fr}}
+.attrs{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:22px}
+.attrs .lab{font-family:'Archivo';font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.72rem;color:var(--muted);margin-right:4px}
+.chip{background:var(--surface2);border:1px solid var(--line);border-radius:99px;padding:7px 15px;font-weight:600;color:var(--ink);font-size:.92rem}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:16px 18px;
+  box-shadow:0 16px 34px -30px rgba(16,33,51,.55)}
+.card .num{font-family:'Archivo'; font-weight:800; color:#fff; background:var(--accent);
+  width:30px; height:30px; border-radius:9px; display:grid; place-items:center; font-size:.9rem}
+.card h3{font-family:'Archivo'; font-weight:700; color:var(--ink); font-size:1.02rem; margin:11px 0 4px}
+.card p{color:var(--muted); font-size:.9rem}
+
+pre{font-family:ui-monospace,'Public Sans',Consolas,monospace; font-variant-numeric:tabular-nums;
+  background:#0f2233; color:#dfe7ee; border-radius:14px; padding:18px 20px; line-height:1.6;
+  font-size:clamp(.8rem,1.05vw,.98rem); overflow:auto; white-space:pre; tab-size:2}
+pre .r{color:#8fd0c4; font-weight:700} pre .b{color:#7bb6df} pre .y{color:#e7c98a} pre .mut{color:#7f8f9c}
+
+.chain{display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:clamp(.85rem,1.25vw,1.02rem); margin-top:10px}
+.chain span{background:var(--surface2); border:1px solid var(--line); border-radius:9px; padding:7px 12px; color:var(--ink); font-weight:600; white-space:nowrap}
+.chain .hi{background:var(--accent); color:#fff; border-color:var(--accent)}
+.chain i{color:var(--muted); font-style:normal; font-weight:700}
+.slide.dark .chain span{background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.16); color:#eaf1f5}
+.slide.dark .chain .hi{background:var(--accent2); border-color:var(--accent2); color:#06231c}
+
+ul.ticks{list-style:none; margin-top:22px; display:grid; gap:13px}
+ul.ticks li{display:grid; grid-template-columns:24px 1fr; gap:12px; align-items:start;
+  font-size:clamp(.98rem,1.35vw,1.12rem); max-width:76ch}
+ul.ticks li::before{content:"→"; color:var(--accent); font-weight:800; font-family:'Archivo'; line-height:1.5}
+.slide.dark ul.ticks li::before{color:#7fd0c2}
+ul.ticks b{color:var(--ink)} .slide.dark ul.ticks b{color:#f2f7fa}
+ul.ticks.two{grid-template-columns:1fr 1fr; gap:16px 40px}
+ul.ticks.two li{max-width:none}
+@media(max-width:760px){ul.ticks.two{grid-template-columns:1fr}}
+
+.stat-row{display:flex; flex-wrap:wrap; gap:clamp(22px,4vw,44px); margin-top:32px}
+.stat .v{font-family:'Archivo'; font-weight:900; font-size:clamp(1.7rem,3.6vw,2.9rem); color:#7fd0c2; line-height:1}
+.stat .l{color:#9fb2be; font-size:.88rem; margin-top:5px}
+
+.levels{display:grid; grid-template-columns:repeat(3,1fr); gap:8px 20px; margin-top:24px}
+@media(max-width:820px){.levels{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.levels{grid-template-columns:1fr}}
+.lv{display:grid; grid-template-columns:28px 1fr; gap:11px; align-items:center; padding:9px 0; border-top:1px solid var(--line)}
+.lv b{font-family:'Archivo'; color:#fff; background:var(--accent2); width:25px; height:25px; border-radius:7px; display:grid; place-items:center; font-size:.8rem}
+.lv .nm{font-family:'Archivo'; font-weight:600; color:var(--ink); font-size:.96rem}
+.lv .ds{color:var(--muted); font-size:.79rem}
+
+.foot{margin-top:28px; color:var(--muted); font-size:.85rem; max-width:70ch}
+.slide.dark .foot{color:#9fb2be}
+.foot b{color:var(--accent)} .slide.dark .foot b{color:#7fd0c2}
+
+/* chrome */
+.progress{position:fixed; left:0; top:0; height:3px; background:var(--accent); width:0; z-index:30; transition:width .4s ease}
+.counter{position:fixed; right:20px; top:16px; z-index:30; font-family:'Archivo'; font-weight:700;
+  font-size:.78rem; color:var(--ink); background:rgba(255,255,255,.72); border:1px solid var(--line);
+  border-radius:99px; padding:5px 11px; backdrop-filter:blur(4px)}
+.dots{position:fixed; left:50%; bottom:18px; transform:translateX(-50%); display:flex; gap:9px; z-index:30;
+  background:rgba(255,255,255,.55); border:1px solid var(--line); border-radius:99px; padding:9px 12px; backdrop-filter:blur(4px)}
+.dots button{width:8px; height:8px; border-radius:99px; border:0; background:#aebcc8; cursor:pointer; padding:0; transition:transform .2s, background .2s}
+.dots button.on{background:var(--accent); transform:scale(1.4)}
+.hint{position:fixed; left:20px; bottom:22px; z-index:30; font-size:.76rem; color:var(--muted)}
+@media(max-width:640px){.hint{display:none}}
+@media print{.slide{position:relative; opacity:1; visibility:visible; transform:none; height:100vh; page-break-after:always}
+  .progress,.counter,.dots,.hint{display:none}}
+</style>
+</head>
+<body>
+<div class="progress" id="prog"></div>
+<div class="deck" id="deck">
+
+  <!-- 1 COVER -->
+  <section class="slide dark active">
+    <div class="inner">
+      <div class="kicker">Propuesta de estructura · Acero inoxidable</div>
+      <h1>El Árbol de<br>Producto</h1>
+      <p class="lede">Cómo queda organizado el catálogo: <b>categorías por intención de compra</b> arriba, <b>atributos técnicos</b> abajo. Una sola ruta para cada referencia — de lo comercial al SKU.</p>
+      <div class="stat-row">
+        <div class="stat"><div class="v">5</div><div class="l">macrocategorías</div></div>
+        <div class="stat"><div class="v">9</div><div class="l">niveles al SKU</div></div>
+        <div class="stat"><div class="v">13.914 t</div><div class="l">de ventas mapeadas</div></div>
+        <div class="stat"><div class="v">708</div><div class="l">referencias</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 POR QUÉ -->
+  <section class="slide">
+    <div class="inner">
+      <div class="accent-bar"></div>
+      <div class="kicker">01 · El problema</div>
+      <h2>¿Por qué un árbol?</h2>
+      <p class="lede">El catálogo mezcla láminas, bobinas, tubos, barras y accesorios — cada uno con su aleación, calibre, medida y acabado. Sin estructura, la misma referencia se busca de diez formas, y ventas, inventario y campañas hablan idiomas distintos.</p>
+      <div class="grid g3">
+        <div class="card"><h3>Una sola ruta</h3><p>Cada producto tiene un único camino en el árbol; se acaban las duplicidades.</p></div>
+        <div class="card"><h3>Intención primero</h3><p>Se agrupa por lo que el cliente quiere hacer; lo técnico queda al final como filtro.</p></div>
+        <div class="card"><h3>Un lenguaje común</h3><p>Ventas, inventario y campañas nombran el producto de la misma manera.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 METODOLOGÍA -->
+  <section class="slide">
+    <div class="inner">
+      <div class="accent-bar"></div>
+      <div class="kicker">02 · La metodología</div>
+      <h2>Categorías arriba, atributos abajo</h2>
+      <p class="lede">La estructura son <b>4 niveles de categoría</b> por intención del cliente; luego, <b>5 atributos-filtro</b>. Son exactamente las <b>9 segmentaciones del Sankey</b>.</p>
+      <div class="grid g4">
+        <div class="card"><div class="num">1</div><h3>Macrocategoría</h3><p>Los grandes grupos del negocio.</p></div>
+        <div class="card"><div class="num">2</div><h3>Grupo</h3><p>El grupo del catálogo (origen técnico).</p></div>
+        <div class="card"><div class="num">3</div><h3>Categoría</h3><p>División comercial: Lámina, Ornamental, Barras…</p></div>
+        <div class="card"><div class="num">4</div><h3>Subcategoría / Forma</h3><p>Formato, ancho, forma o schedule.</p></div>
+      </div>
+      <div class="attrs">
+        <span class="lab">Atributos · filtros</span>
+        <span class="chip">Aleación</span><span class="chip">Acabado</span><span class="chip">Calibre</span><span class="chip">Plastificado</span><span class="chip">Origen</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 ÁRBOL COMERCIAL -->
+  <section class="slide dark">
+    <div class="inner">
+      <div class="kicker">03 · Árbol comercial</div>
+      <h2>Cinco grandes ramas</h2>
+<pre><span class="r">ACERO INOXIDABLE</span>
+├── <span class="b">Productos Planos</span>       <span class="mut">· lo que se corta o desenrolla de una plancha</span>
+├── <span class="b">Productos Tubulares</span>    <span class="mut">· tubos</span>
+├── <span class="b">Productos Largos</span>       <span class="mut">· barras y perfiles</span>
+├── <span class="b">Accesorios</span>            <span class="mut">· piezas de conexión y complementos</span>
+└── <span class="b">Consumibles</span>           <span class="mut">· soldadura, limpieza, abrasivos (a futuro)</span></pre>
+      <p class="foot">Responde a una sola pregunta: <b>¿qué tipo de producto es?</b></p>
+    </div>
+  </section>
+
+  <!-- 5 RAMAS 1 -->
+  <section class="slide">
+    <div class="inner">
+      <div class="accent-bar"></div>
+      <div class="kicker">03 · Árbol comercial</div>
+      <h2>Planos y Tubulares</h2>
+      <div class="grid g2">
+<pre><span class="y">Productos Planos</span>
+├── <span class="b">Lámina Plana</span>
+│     ├── 4X8
+│     ├── 5X10
+│     ├── 5X20
+│     ├── Alfajor
+│     └── Otros Formatos
+└── <span class="b">Lámina Rollo</span>
+      ├── RX1000
+      ├── RX1219
+      ├── RX1500
+      ├── RX1524
+      └── Otras Bobinas</pre>
+<pre><span class="y">Productos Tubulares</span>
+├── <span class="b">Ornamentales</span>
+│     ├── Redonda
+│     ├── Cuadrada
+│     └── Rectangular
+├── <span class="b">Estructural</span>
+│     ├── SCH10
+│     ├── SCH40
+│     └── SCH80
+└── <span class="b">Sanitarias</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 RAMAS 2 -->
+  <section class="slide">
+    <div class="inner">
+      <div class="accent-bar"></div>
+      <div class="kicker">03 · Árbol comercial</div>
+      <h2>Largos, Accesorios y Consumibles</h2>
+      <div class="grid g2">
+<pre><span class="y">Productos Largos</span>
+├── <span class="b">Barras</span>
+│     ├── Redonda
+│     ├── Cuadrada
+│     └── Hexagonal
+├── <span class="b">Platinas</span>
+├── <span class="b">Ángulos</span>
+└── <span class="b">Perfil</span> U · T · L</pre>
+<pre><span class="y">Accesorios</span>
+├── Bridas · Discos · Disco Deslizante
+├── Codos · Conectores
+├── Tapa Brida · Tapón
+└── Omegas · Superbandas
+
+<span class="y">Consumibles</span>
+└── Soldadura · Limpieza · Abrasivos</pre>
+      </div>
+      <p class="foot">Las ramas sin ventas hoy quedan <b>previstas y vacías</b>: cuando llegue producto de ese tipo, se clasifica solo.</p>
+    </div>
+  </section>
+
+  <!-- 7 ÁRBOL TÉCNICO -->
+  <section class="slide">
+    <div class="inner">
+      <div class="accent-bar"></div>
+      <div class="kicker">04 · Árbol técnico</div>
+      <h2>Nueve niveles hasta el SKU</h2>
+      <div class="levels">
+        <div class="lv"><b>1</b><div><div class="nm">Macrocategoría</div><div class="ds">Productos Planos</div></div></div>
+        <div class="lv"><b>2</b><div><div class="nm">Categoría</div><div class="ds">Lámina</div></div></div>
+        <div class="lv"><b>3</b><div><div class="nm">Subcategoría / Forma</div><div class="ds">4X8 · ancho · forma</div></div></div>
+        <div class="lv"><b>4</b><div><div class="nm">Aleación</div><div class="ds">304 · 430 · 316L · 201</div></div></div>
+        <div class="lv"><b>5</b><div><div class="nm">Calibre (rango)</div><div class="ds">≤0,9 … ≥5 mm</div></div></div>
+        <div class="lv"><b>6</b><div><div class="nm">Medida</div><div class="ds">4X8 · 2" · 1500×3048</div></div></div>
+        <div class="lv"><b>7</b><div><div class="nm">Largo</div><div class="ds">metros, cuando aplica</div></div></div>
+        <div class="lv"><b>8</b><div><div class="nm">Acabado</div><div class="ds">2B · BA · Satinado · T4</div></div></div>
+        <div class="lv"><b>9</b><div><div class="nm">SKU</div><div class="ds">referencia única</div></div></div>
+      </div>
+      <p class="foot">Esta es la <b>jerarquía de navegación (drill-down)</b> del modelo, que baja hasta el SKU. El Sankey usa las mismas categorías y, en lugar de bajar al SKU, despliega los atributos (Grupo, Plastificado, Origen) para analizar el flujo de ventas.</p>
+    </div>
+  </section>
+
+  <!-- 8 EJEMPLOS -->
+  <section class="slide dark">
+    <div class="inner">
+      <div class="kicker">04 · Cómo se lee</div>
+      <h2>De lo comercial al SKU</h2>
+      <p class="lede" style="margin-bottom:6px">Un tubo ornamental:</p>
+      <div class="chain">
+        <span class="hi">Tubular</span><i>›</i><span>Ornamental</span><i>›</i><span>Redonda</span><i>›</i>
+        <span>304</span><i>›</i><span>Cal. 18</span><i>›</i><span>2"</span><i>›</i><span>6 m</span><i>›</i>
+        <span>Pulido 180</span><i>›</i><span class="hi">SKU</span>
+      </div>
+      <p class="lede" style="margin:26px 0 6px">Una lámina:</p>
+      <div class="chain">
+        <span class="hi">Plano</span><i>›</i><span>Lámina</span><i>›</i><span>4X8</span><i>›</i>
+        <span>304</span><i>›</i><span>Cal. 20</span><i>›</i><span>1220×2440</span><i>›</i>
+        <span>2B</span><i>›</i><span class="hi">SKU</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 REGLAS -->
+  <section class="slide">
+    <div class="inner">
+      <div class="accent-bar"></div>
+      <div class="kicker">05 · Reglas aplicadas</div>
+      <h2>Un árbol limpio, sin ambigüedad</h2>
+      <div class="grid g3">
+        <div class="card"><h3>Sin clasificar</h3><p>47 ítems deducidos por su código y ubicados en su rama — ya no queda ninguno.</p></div>
+        <div class="card"><h3>Lámina Plana y Rollo</h3><p>Plana por formato (4X8·5X10·5X20); Rollo por ancho (RX1000·1219·1500·1524).</p></div>
+        <div class="card"><h3>Tubería Estructural</h3><p>SCH10 · SCH40 — con el nombre del negocio (antes "Industriales").</p></div>
+        <div class="card"><h3>Accesorios reales</h3><p>Bridas · Codos · Conectores · Discos · Disco Deslizante · Tapa Brida · Tapón.</p></div>
+        <div class="card"><h3>Plastificado</h3><p>PT · PT+Láser · PVC, además de "sin plastificar".</p></div>
+        <div class="card"><h3>Calibre y "Otros"</h3><p>Espesor en 6 rangos; cada "Otros" con apellido; Alfajor y Perforada se detectan solos.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 USOS -->
+  <section class="slide">
+    <div class="inner">
+      <div class="accent-bar"></div>
+      <div class="kicker">06 · Para qué sirve</div>
+      <h2>Un árbol, cinco trabajos</h2>
+      <div class="grid g3">
+        <div class="card"><h3>Vender</h3><p>Vendedor y cliente nombran el producto igual.</p></div>
+        <div class="card"><h3>Buscar</h3><p>Una sola ruta por referencia: se encuentra rápido.</p></div>
+        <div class="card"><h3>Filtrar</h3><p>Aleación, calibre y acabado filtran sin ensuciar categorías.</p></div>
+        <div class="card"><h3>Inventariar</h3><p>Stock y ventas se agrupan igual; DDMRP y compras alineados.</p></div>
+        <div class="card"><h3>Campañas</h3><p>Se activa una macro o subcategoría completa con un clic.</p></div>
+        <div class="card"><h3>Escalar</h3><p>Las ramas futuras ya existen; crece sin rediseñar.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 CIERRE -->
+  <section class="slide dark">
+    <div class="inner">
+      <div class="kicker">Propuesta · DDMRP2</div>
+      <h1 style="font-size:clamp(1.7rem,4.6vw,3.2rem)">Categorías para el cliente.<br>Atributos para el dato.</h1>
+      <p class="lede">El árbol ya vive en el modelo de Power BI (jerarquía <b>Árbol Comercial</b>) y en el diagrama de flujo por toneladas. Listo para vender, filtrar y crecer.</p>
+    </div>
+  </section>
+
+</div>
+
+<div class="counter" id="counter">01 / 11</div>
+<div class="dots" id="dots"></div>
+<div class="hint">← → para navegar</div>
+
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  const dotsWrap=document.getElementById('dots');
+  const prog=document.getElementById('prog');
+  const counter=document.getElementById('counter');
+  let i=0;
+  slides.forEach((_,k)=>{const b=document.createElement('button');b.setAttribute('aria-label','Ir a la diapositiva '+(k+1));b.onclick=(e)=>{e.stopPropagation();go(k);};dotsWrap.appendChild(b);});
+  const dots=[...dotsWrap.children];
+  function go(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((s,k)=>s.classList.toggle('active',k===i));
+    slides[i].scrollTop=0;
+    dots.forEach((d,k)=>d.classList.toggle('on',k===i));
+    prog.style.width=(i/(slides.length-1)*100)+'%';
+    counter.textContent=String(i+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
+  }
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(i+1);}
+    if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(i-1);}
+    if(e.key==='Home'){go(0);} if(e.key==='End'){go(slides.length-1);}
+  });
+  document.getElementById('deck').addEventListener('click',e=>{
+    if(e.target.closest('a,button'))return;
+    go(e.clientX < window.innerWidth*0.32 ? i-1 : i+1);
+  });
+  go(0);
+</script>
+</body>
+</html>
